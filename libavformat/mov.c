@@ -1129,7 +1129,10 @@ static int mov_read_ddts(MOVContext *c, AVIOContext *pb, MOVAtom atom)
     if ((ret = ffio_read_size(pb, buf, DDTS_SIZE)) < 0)
         return ret;
 
-    init_get_bits(&gb, buf, 8 * DDTS_SIZE);
+    ret = init_get_bits(&gb, buf, 8 * DDTS_SIZE);
+    if (ret < 0) {
+        return 0;
+    }
 
     if (c->fc->nb_streams < 1) {
         return 0;
@@ -3487,7 +3490,12 @@ static int mov_read_stsz(MOVContext *c, AVIOContext *pb, MOVAtom atom)
         return 0;
     }
 
-    init_get_bits(&gb, buf, 8*num_bytes);
+    ret = init_get_bits(&gb, buf, 8*num_bytes);
+    if (ret < 0) {
+        av_freep(&sc->sample_sizes);
+        av_free(buf);
+        return 0;
+    }
 
     for (i = 0; i < entries; i++) {
         sc->sample_sizes[i] = get_bits_long(&gb, field_size);
