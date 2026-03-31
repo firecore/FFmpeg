@@ -736,6 +736,25 @@ OBJS-$(CONFIG_LIBSRT_PROTOCOL)           += libsrt.o urldecode.o
 OBJS-$(CONFIG_LIBSSH_PROTOCOL)           += libssh.o
 OBJS-$(CONFIG_LIBZMQ_PROTOCOL)           += libzmq.o
 
+# Objects duplicated from other libraries for static builds builds (we compile them to shared later)
+OBJS-$(CONFIG_ISO_MEDIA)            += mpegaudiotabs.o
+OBJS-$(CONFIG_ISO_WRITER)           += golomb_tab.o
+OBJS-$(CONFIG_FLV_MUXER)            += mpeg4audio_sample_rates.o
+OBJS-$(CONFIG_HLS_DEMUXER)          += ac3_channel_layout_tab.o
+OBJS-$(CONFIG_IMAGE_JPEGXL_PIPE_DEMUXER)    += jpegxl_parse.o
+OBJS-$(CONFIG_JNI)                  += ffjni.o
+OBJS-$(CONFIG_JPEGXL_ANIM_DEMUXER)  += jpegxl_parse.o
+OBJS-$(CONFIG_MATROSKA_DEMUXER)     += mpeg4audio_sample_rates.o
+OBJS-$(CONFIG_MOV_DEMUXER)          += ac3_channel_layout_tab.o
+OBJS-$(CONFIG_MP3_MUXER)            += mpegaudiotabs.o
+OBJS-$(CONFIG_MXF_MUXER)            += golomb_tab.o \
+                                       rangecoder_dec.o
+OBJS-$(CONFIG_NUT_MUXER)            += mpegaudiotabs.o
+OBJS-$(CONFIG_RTPDEC)               += jpegtables.o
+OBJS-$(CONFIG_RTP_MUXER)            += golomb_tab.o jpegtables.o \
+                                       mpeg4audio_sample_rates.o
+OBJS-$(CONFIG_SPDIF_MUXER)          += dca_sample_rate_tab.o
+
 # Objects duplicated from other libraries for shared builds
 SHLIBOBJS                                += log2_tab.o to_upper4.o
 SHLIBOBJS-$(CONFIG_ISO_MEDIA)            += mpegaudiotabs.o
