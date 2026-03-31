@@ -1773,6 +1773,10 @@ typedef struct AVCodecContext {
      */
     int export_side_data;
 
+    // we can perform probe decoding to receive some info
+    int fcProbeDecoding;
+    int h264OutIdx;
+
     /**
      * The number of pixels per image to maximally accept.
      *

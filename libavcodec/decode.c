@@ -443,7 +443,8 @@ static inline int decode_simple_internal(AVCodecContext *avctx, AVFrame *frame, 
     emms_c();
 
     if (avctx->codec->type == AVMEDIA_TYPE_VIDEO) {
-        ret = (!got_frame || frame->flags & AV_FRAME_FLAG_DISCARD)
+        // Don't drop frames during probe decoding
+        ret = (!got_frame || (!avctx->fcProbeDecoding && frame->flags & AV_FRAME_FLAG_DISCARD))
                           ? AVERROR(EAGAIN)
                           : 0;
     } else if (avctx->codec->type == AVMEDIA_TYPE_AUDIO) {

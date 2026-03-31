@@ -820,6 +820,10 @@ end:
                                   h->picture_structure == PICT_BOTTOM_FIELD);
     }
 
+    // Remove decoding errors when in probing mode
+    if (h->avctx->fcProbeDecoding)
+        atomic_store(&h->er.error_count, 0);
+
     return (ret < 0) ? ret : buf_size;
 }
 
@@ -934,7 +938,8 @@ static int finalize_frame(H264Context *h, AVFrame *dst, H264Picture *out, int *g
         )
             return 0;
 
-        if (!h->avctx->hwaccel &&
+        if (!h->avctx->fcProbeDecoding &&
+            !h->avctx->hwaccel &&
             (out->field_poc[0] == INT_MAX ||
              out->field_poc[1] == INT_MAX)
            ) {
@@ -996,6 +1001,8 @@ static int send_next_delayed_frame(H264Context *h, AVFrame *dst_frame,
                 out     = h->delayed_pic[i];
                 out_idx = i;
             }
+
+        h->avctx->h264OutIdx = out_idx;
 
         for (i = out_idx; h->delayed_pic[i]; i++)
             h->delayed_pic[i] = h->delayed_pic[i + 1];
