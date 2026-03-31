@@ -212,6 +212,9 @@ typedef struct AVCodecParameters {
      * Audio only. Number of samples to skip after a discontinuity.
      */
     int seek_preroll;
+
+    // this flag is set in decoder when it sees that we have packed B-frames (h263dec.c)
+    int fcDivxPacked;
 } AVCodecParameters;
 
 /**

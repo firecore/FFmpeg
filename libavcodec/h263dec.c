@@ -470,6 +470,10 @@ int ff_h263_decode_frame(AVCodecContext *avctx, AVFrame *pict,
 
     /* let's go :-) */
     ret = h->decode_header(h);
+
+    if (h->divx_packed)
+        avctx->fcDivxPacked = 1;
+
     if (ret < 0 || ret == FRAME_SKIPPED) {
         if (   h->c.width  != bak_width
             || h->c.height != bak_height) {
