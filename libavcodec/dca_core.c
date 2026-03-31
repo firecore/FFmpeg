@@ -19,6 +19,7 @@
  */
 
 #include "libavutil/channel_layout.h"
+#include "libavutil/downmix_info.h"
 #include "libavutil/mem.h"
 #include "dcaadpcm.h"
 #include "dcadec.h"
@@ -1823,6 +1824,8 @@ int ff_dca_core_parse(DCACoreDecoder *s, const uint8_t *data, int size)
             return AVERROR_INVALIDDATA;
     }
 
+    s->prim_dmix_ch_mask = s->ch_mask;
+
     return 0;
 }
 
@@ -2391,6 +2394,27 @@ int ff_dca_core_filter_frame(DCACoreDecoder *s, AVFrame *frame)
         matrix_encoding = AV_MATRIX_ENCODING_NONE;
     if ((ret = ff_side_data_update_matrix_encoding(frame, matrix_encoding)) < 0)
         return ret;
+
+    if (s->prim_dmix_embedded) {
+        AVDownmixInfo *downmix_info = av_downmix_info_update_side_data(frame);
+
+        if (!downmix_info) {
+            return AVERROR(ENOMEM);
+        }
+
+        downmix_info->dts_dmix_coeff_present = 1;
+
+        memcpy(downmix_info->dts_dmix_coeff, s->prim_dmix_coeff, sizeof(s->prim_dmix_coeff));
+
+        downmix_info->dts_dmix_ch_mask = s->prim_dmix_ch_mask;
+
+        downmix_info->preferred_downmix_type  = AV_DOWNMIX_TYPE_UNKNOWN;
+        downmix_info->center_mix_level        = 1.0;
+        downmix_info->center_mix_level_ltrt   = 1.0;
+        downmix_info->surround_mix_level      = 1.0;
+        downmix_info->surround_mix_level_ltrt = 1.0;
+        downmix_info->lfe_mix_level           = 0.0;
+    }
 
     return 0;
 }

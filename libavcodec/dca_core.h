@@ -148,6 +148,7 @@ typedef struct DCACoreDecoder {
     // Auxiliary data
     int     prim_dmix_embedded; ///< Auxiliary dynamic downmix flag
     int     prim_dmix_type;     ///< Auxiliary primary channel downmix type
+    int     prim_dmix_ch_mask;
     int     prim_dmix_coeff[DCA_DMIX_CHANNELS_MAX * DCA_CORE_CHANNELS_MAX]; ///< Dynamic downmix code coefficients
 
     // Core extensions

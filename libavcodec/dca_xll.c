@@ -20,6 +20,7 @@
 
 #include "avcodec.h"
 #include "libavutil/channel_layout.h"
+#include "libavutil/downmix_info.h"
 #include "libavutil/mem.h"
 #include "dcadec.h"
 #include "dcadata.h"
@@ -1466,6 +1467,34 @@ int ff_dca_xll_filter_frame(DCAXllDecoder *s, AVFrame *frame)
         ff_dca_downmix_to_stereo_fixed(s->dcadsp, s->output_samples,
                                        p->dmix_coeff, nsamples,
                                        s->output_mask);
+    } else if (p->dmix_coeffs_present) {
+        AVDownmixInfo *downmix_info = av_downmix_info_update_side_data(frame);
+
+        if (!downmix_info) {
+            return AVERROR(ENOMEM);
+        }
+
+        downmix_info->dts_dmix_coeff_present = 1;
+
+        memcpy(downmix_info->dts_dmix_coeff, p->dmix_coeff, sizeof(p->dmix_coeff));
+
+        int output_mask = p->ch_mask;
+
+        if (output_mask & DCA_SPEAKER_MASK_Lss) {
+            output_mask = (output_mask & ~DCA_SPEAKER_MASK_Lss) | DCA_SPEAKER_MASK_Ls;
+        }
+        if (output_mask & DCA_SPEAKER_MASK_Rss) {
+            output_mask = (output_mask & ~DCA_SPEAKER_MASK_Rss) | DCA_SPEAKER_MASK_Rs;
+        }
+
+        downmix_info->dts_dmix_ch_mask = output_mask;
+
+        downmix_info->preferred_downmix_type  = AV_DOWNMIX_TYPE_UNKNOWN;
+        downmix_info->center_mix_level        = 1.0;
+        downmix_info->center_mix_level_ltrt   = 1.0;
+        downmix_info->surround_mix_level      = 1.0;
+        downmix_info->surround_mix_level_ltrt = 1.0;
+        downmix_info->lfe_mix_level           = 0.0;
     }
 
     for (i = 0; i < avctx->ch_layout.nb_channels; i++) {

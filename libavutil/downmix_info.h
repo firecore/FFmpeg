@@ -38,6 +38,8 @@
  * @{
  */
 
+#define AV_DTS_DMIX_COEFFS_MAX 128
+
 /**
  * Possible downmix types.
  */
@@ -90,6 +92,21 @@ typedef struct AVDownmixInfo {
      * mixed into L/R channels during downmixing.
      */
     double lfe_mix_level;
+
+    /**
+     * DTS downmix coefficients flag.
+    */
+    int dts_dmix_coeff_present;
+
+    /**
+     * DTS downmix coefficients.
+     */
+    int dts_dmix_coeff[AV_DTS_DMIX_COEFFS_MAX];
+
+    /**
+     * DTS channel mask for downmixing.
+     */
+    int dts_dmix_ch_mask;
 } AVDownmixInfo;
 
 /**

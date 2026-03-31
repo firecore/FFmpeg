@@ -1716,6 +1716,7 @@ skip:
             downmix_info->lfe_mix_level       = ff_eac3_gain_levels_lfe[s->lfe_mix_level];
         else
             downmix_info->lfe_mix_level       = 0.0; // -inf dB
+        downmix_info->dts_dmix_coeff_present = 0;
     }
 
     *got_frame_ptr = 1;
